@@ -1,0 +1,20 @@
+{
+  "name": "psd",
+  "version": "1.0.0",
+  "description": "GoSleep Hotel Booking System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "multer": "^1.4.5-lts.1"
+  }
+}

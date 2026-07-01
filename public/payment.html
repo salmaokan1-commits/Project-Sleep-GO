@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoSleep | Pembayaran Reservasi</title>
+    <meta name="description" content="Halaman pembayaran reservasi hotel GoSleep. Upload bukti transfer Anda untuk menyelesaikan proses booking.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); }
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1a1a2e 100%); }
+        .card-glow { box-shadow: 0 0 40px rgba(37, 99, 235, 0.15); }
+        .upload-zone { border: 2.5px dashed #cbd5e1; transition: all 0.3s ease; }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #2563eb; background: #eff6ff; }
+        @keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.8; } }
+        .pulse-anim { animation: pulse-ring 2s ease-in-out infinite; }
+        @keyframes fade-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fade-in 0.6s ease forwards; }
+        .countdown-warn { background: linear-gradient(90deg, #fef3c7, #fde68a); }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+
+    <!-- Navbar -->
+    <nav class="glass border-b border-white/20 h-16 flex items-center px-6 md:px-12 justify-between sticky top-0 z-50">
+        <a href="index.html" class="flex items-center gap-2 group">
+            <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/30">
+                <span class="text-white font-black text-lg">G</span>
+            </div>
+            <h1 class="text-xl font-black tracking-tighter text-slate-800">GO<span class="text-blue-600">SLEEP.</span></h1>
+        </a>
+        <a href="index.html" class="text-sm font-bold text-slate-600 hover:text-blue-600 transition-colors flex items-center gap-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+            </svg>
+            Kembali
+        </a>
+    </nav>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="flex flex-col items-center justify-center py-40">
+        <div class="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-6"></div>
+        <p class="text-white/70 font-semibold">Memuat detail reservasi...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden max-w-lg mx-auto px-6 py-20 text-center">
+        <p class="text-6xl mb-4">⚠️</p>
+        <h2 class="text-2xl font-black text-white mb-3" id="errorTitle">Booking Tidak Valid</h2>
+        <p class="text-white/60 font-medium mb-8" id="errorMsg">Data booking tidak ditemukan atau sesi telah kedaluwarsa.</p>
+        <a href="index.html" class="inline-block bg-blue-600 text-white font-bold px-8 py-3 rounded-2xl hover:bg-blue-700 transition-all">
+            Kembali ke Beranda
+        </a>
+    </div>
+
+    <!-- Payment Content -->
+    <div id="paymentContent" class="hidden max-w-5xl mx-auto px-4 md:px-6 py-10 fade-in">
+        <div class="text-center mb-8">
+            <span class="bg-blue-600/20 text-blue-300 px-4 py-1.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest border border-blue-600/30">Langkah Terakhir</span>
+            <h2 class="text-3xl md:text-4xl font-black text-white mt-3 mb-2">Selesaikan Pembayaran</h2>
+            <p class="text-white/50 font-medium">Upload bukti transfer untuk mengkonfirmasi reservasi Anda</p>
+        </div>
+
+        <!-- Countdown Timer -->
+        <div id="countdownCard" class="countdown-warn rounded-[2rem] p-5 mb-6 flex items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl pulse-anim inline-block">⏳</span>
+                <div>
+                    <p class="font-black text-amber-900 text-sm uppercase tracking-wide">Batas Waktu Pembayaran</p>
+                    <p class="text-amber-700 text-xs font-medium">Waktu habis, booking akan otomatis dibatalkan</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p id="countdownDisplay" class="text-2xl font-black text-amber-900 tabular-nums">--:--</p>
+                <p class="text-amber-700 text-[10px] font-bold uppercase">Tersisa</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- Left: Booking Detail + Bank Info -->
+            <div class="space-y-5">
+
+                <!-- Detail Reservasi -->
+                <div class="glass rounded-[2.5rem] p-7 card-glow border border-white/30">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="white" viewBox="0 0 16 16">
+                                <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5H10v-1h3.5a.5.5 0 0 0 .5-.5V5H1v8.5a.5.5 0 0 0 .5.5H5v1H2.5A1.5 1.5 0 0 1 1 13.5v-11zM1 4h13V2.5a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0-.5.5V4z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-800">Detail Reservasi</h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-start">
+                            <span class="text-slate-500 text-sm font-medium">Tipe Kamar</span>
+                            <span id="detailRoom" class="font-extrabold text-slate-900 text-right max-w-[55%]">-</span>
+                        </div>
+                        <div class="h-px bg-slate-100"></div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-slate-500 text-sm font-medium">Nama Tamu</span>
+                            <span id="detailName" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="h-px bg-slate-100"></div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-slate-500 text-sm font-medium">Check In</span>
+                            <span id="detailCheckIn" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-slate-500 text-sm font-medium">Check Out</span>
+                            <span id="detailCheckOut" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="h-px bg-slate-100"></div>
+                        <div class="flex justify-between items-center bg-blue-600 rounded-2xl px-5 py-4">
+                            <span class="text-blue-100 text-sm font-bold uppercase tracking-wider">Total Bayar</span>
+                            <span id="detailTotal" class="text-white font-black text-xl">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informasi Transfer -->
+                <div class="glass rounded-[2.5rem] p-7 card-glow border border-white/30">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="white" viewBox="0 0 16 16">
+                                <path d="M1 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v1H1V4zm0 2h14v5a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6zm3 3a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1H4zm0 2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1H4zm3-2a.5.5 0 0 0 0 1h1a.5.5 0 0 0 0-1H7z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-black text-slate-800">Instruksi Transfer</h3>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-8 bg-amber-400 rounded-lg flex items-center justify-center">
+                                <span class="text-xs font-black text-amber-900">BCA</span>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Bank Central Asia</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Nomor Rekening</p>
+                                <div class="flex items-center gap-3">
+                                    <p class="text-2xl font-black text-slate-900 tracking-widest" id="rekeningNumber">1234-5678-90</p>
+                                    <button onclick="copyRek()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg hover:bg-blue-100 transition" title="Salin nomor rekening">
+                                        Salin
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="h-px bg-slate-200"></div>
+                            <div>
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Atas Nama</p>
+                                <p class="font-black text-slate-800 text-lg">PT GoSleep Indonesia</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-2xl">
+                        <p class="text-[10px] font-black text-amber-700 uppercase tracking-widest mb-1">⚠️ Penting!</p>
+                        <p class="text-amber-800 text-xs font-medium leading-relaxed">
+                            Transfer sesuai total yang tertera. Setelah transfer, segera upload bukti di form sebelah kanan. Pembayaran yang tidak dikonfirmasi dalam <strong>1 jam</strong> akan otomatis dibatalkan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Upload Form -->
+            <div class="glass rounded-[2.5rem] p-7 card-glow border border-white/30 h-fit">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-violet-600 rounded-2xl flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="white" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-800">Upload Bukti Transfer</h3>
+                </div>
+
+                <form id="paymentForm" onsubmit="submitPayment(event)">
+                    <!-- Upload Zone -->
+                    <div
+                        id="uploadZone"
+                        class="upload-zone rounded-2xl p-8 text-center cursor-pointer mb-5 relative bg-slate-50"
+                        onclick="document.getElementById('fileInput').click()"
+                        ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)"
+                        ondrop="handleDrop(event)"
+                    >
+                        <input
+                            type="file"
+                            id="fileInput"
+                            name="buktiTransfer"
+                            accept=".jpg,.jpeg,.png"
+                            class="hidden"
+                            onchange="handleFileChange(event)"
+                        >
+
+                        <!-- Default State -->
+                        <div id="uploadPrompt">
+                            <p class="text-4xl mb-3">📤</p>
+                            <p class="font-extrabold text-slate-700 mb-1">Klik atau Seret Gambar ke Sini</p>
+                            <p class="text-slate-400 text-xs font-medium">Format: JPG, JPEG, PNG &bull; Maks 5MB</p>
+                        </div>
+
+                        <!-- Preview Image -->
+                        <div id="imagePreviewWrap" class="hidden">
+                            <img id="imagePreview" src="" alt="Preview Bukti Transfer" class="max-h-64 mx-auto rounded-xl object-contain shadow-md mb-3">
+                            <p id="fileName" class="text-sm font-bold text-slate-600 truncate"></p>
+                            <p class="text-blue-600 text-xs font-semibold mt-1">Klik untuk ganti gambar</p>
+                        </div>
+                    </div>
+
+                    <!-- File Error -->
+                    <div id="fileError" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-semibold">
+                        ⚠️ <span id="fileErrorMsg"></span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button
+                        type="submit"
+                        id="submitBtn"
+                        class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black text-lg shadow-xl shadow-blue-200 hover:bg-blue-700 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    >
+                        <span>✅</span> Konfirmasi Pembayaran
+                    </button>
+
+                    <p class="text-center text-slate-400 text-xs font-medium mt-4">
+                        Dengan mengirimkan bukti transfer, Anda menyatakan bahwa data yang diberikan adalah benar dan valid.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ambil bookingId dari URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('bookingId');
+        let bookingData = null;
+        let countdownInterval = null;
+
+        // =============================================
+        // INISIALISASI: Validasi & Load Data Booking
+        // =============================================
+        async function initPage() {
+            if (!bookingId) {
+                showError('Parameter Tidak Valid', 'Tidak ada ID booking yang ditemukan di URL.');
+                return;
+            }
+
+            try {
+                // Ambil semua booking dan cari yang cocok dengan bookingId
+                const res = await fetch(`/api/admin/bookings`);
+                if (!res.ok) throw new Error('Server error');
+                const allBookings = await res.json();
+                const booking = allBookings.find(b => String(b.id) === String(bookingId));
+
+                if (!booking) {
+                    showError('Booking Tidak Ditemukan', 'Booking dengan ID tersebut tidak ada dalam sistem.');
+                    return;
+                }
+
+                // Validasi status
+                if (booking.status !== 'Accepted') {
+                    const statusMessages = {
+                        'Pending': 'Booking Anda belum disetujui admin. Silakan tunggu konfirmasi.',
+                        'Waiting Verification': 'Bukti transfer sudah pernah diunggah dan sedang diverifikasi admin.',
+                        'Success': 'Pembayaran untuk booking ini sudah berhasil! Terima kasih.',
+                        'Rejected': 'Maaf, booking ini telah ditolak.',
+                        'Expired': 'Waktu pembayaran untuk booking ini telah habis (Expired). Silakan booking ulang.'
+                    };
+                    const msg = statusMessages[booking.status] || `Status booking: ${booking.status}`;
+                    showError('Halaman Tidak Dapat Diakses', msg);
+                    return;
+                }
+
+                // Cek apakah sudah expired secara lokal sebelum tampil
+                const ONE_HOUR = 3600000;
+                if (booking.acceptedAt && (Date.now() - booking.acceptedAt > ONE_HOUR)) {
+                    showError('Sesi Pembayaran Expired', 'Waktu 1 jam pembayaran telah habis. Stok kamar telah dikembalikan. Silakan booking ulang.');
+                    return;
+                }
+
+                bookingData = booking;
+                renderPaymentPage(booking);
+
+            } catch (err) {
+                showError('Gagal Memuat Data', 'Tidak dapat terhubung ke server. Pastikan server sedang berjalan.');
+            }
+        }
+
+        function showError(title, msg) {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('paymentContent').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMsg').textContent = msg;
+
+            // Auto redirect setelah 4 detik
+            setTimeout(() => { window.location.href = 'index.html'; }, 4000);
+        }
+
+        function renderPaymentPage(booking) {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('paymentContent').classList.remove('hidden');
+
+            // Isi detail booking
+            document.getElementById('detailRoom').textContent = booking.roomType;
+            document.getElementById('detailName').textContent = booking.customerName;
+            document.getElementById('detailCheckIn').textContent = formatDate(booking.checkIn);
+            document.getElementById('detailCheckOut').textContent = formatDate(booking.checkOut);
+            document.getElementById('detailTotal').textContent = 'Rp ' + booking.totalPrice.toLocaleString('id-ID');
+
+            // Mulai countdown timer
+            startCountdown(booking.acceptedAt);
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function startCountdown(acceptedAt) {
+            const ONE_HOUR = 3600000;
+            const deadline = acceptedAt + ONE_HOUR;
+            const display = document.getElementById('countdownDisplay');
+            const card = document.getElementById('countdownCard');
+
+            function update() {
+                const remaining = deadline - Date.now();
+                if (remaining <= 0) {
+                    display.textContent = 'HABIS';
+                    card.className = card.className.replace('countdown-warn', '') + ' bg-red-100 border border-red-300';
+                    clearInterval(countdownInterval);
+                    // Disable form
+                    document.getElementById('submitBtn').disabled = true;
+                    document.getElementById('submitBtn').textContent = '❌ Sesi Expired';
+                    return;
+                }
+
+                // Warning jika < 10 menit
+                if (remaining < 600000) {
+                    card.classList.add('border', 'border-red-300');
+                }
+
+                const hrs = Math.floor(remaining / 3600000);
+                const mins = Math.floor((remaining % 3600000) / 60000);
+                const secs = Math.floor((remaining % 60000) / 1000);
+                display.textContent = hrs > 0
+                    ? `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
+                    : `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+            }
+
+            update();
+            countdownInterval = setInterval(update, 1000);
+        }
+
+        // =============================================
+        // COPY NOMOR REKENING
+        // =============================================
+        function copyRek() {
+            const noRek = document.getElementById('rekeningNumber').textContent.replace(/-/g, '');
+            navigator.clipboard.writeText(noRek).then(() => {
+                const btn = event.target;
+                btn.textContent = 'Tersalin!';
+                btn.classList.add('bg-green-100', 'text-green-600');
+                setTimeout(() => {
+                    btn.textContent = 'Salin';
+                    btn.classList.remove('bg-green-100', 'text-green-600');
+                }, 2000);
+            });
+        }
+
+        // =============================================
+        // FILE UPLOAD & PREVIEW
+        // =============================================
+        function handleFileChange(event) {
+            const file = event.target.files[0];
+            processFile(file);
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            document.getElementById('uploadZone').classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            document.getElementById('uploadZone').classList.remove('dragover');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            document.getElementById('uploadZone').classList.remove('dragover');
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                // Set file ke input
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                document.getElementById('fileInput').files = dt.files;
+                processFile(file);
+            }
+        }
+
+        function processFile(file) {
+            const errDiv = document.getElementById('fileError');
+            const errMsg = document.getElementById('fileErrorMsg');
+            errDiv.classList.add('hidden');
+
+            if (!file) return;
+
+            // Validasi di sisi klien
+            const allowedTypes = ['image/jpeg', 'image/png'];
+            const allowedExts = ['.jpg', '.jpeg', '.png'];
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!allowedTypes.includes(file.type) || !allowedExts.includes(ext)) {
+                errMsg.textContent = 'File tidak valid. Hanya gambar JPG dan PNG yang diperbolehkan.';
+                errDiv.classList.remove('hidden');
+                resetUploadZone();
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                errMsg.textContent = 'Ukuran file terlalu besar. Maksimal 5MB.';
+                errDiv.classList.remove('hidden');
+                resetUploadZone();
+                return;
+            }
+
+            // Tampilkan preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('uploadPrompt').classList.add('hidden');
+                document.getElementById('imagePreviewWrap').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetUploadZone() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadPrompt').classList.remove('hidden');
+            document.getElementById('imagePreviewWrap').classList.add('hidden');
+        }
+
+        // =============================================
+        // SUBMIT PEMBAYARAN
+        // =============================================
+        async function submitPayment(event) {
+            event.preventDefault();
+
+            const fileInput = document.getElementById('fileInput');
+            const submitBtn = document.getElementById('submitBtn');
+            const errDiv = document.getElementById('fileError');
+            const errMsg = document.getElementById('fileErrorMsg');
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                errMsg.textContent = 'Silakan pilih file bukti transfer terlebih dahulu.';
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            // Cek expired lagi sebelum submit
+            const ONE_HOUR = 3600000;
+            if (bookingData && bookingData.acceptedAt && (Date.now() - bookingData.acceptedAt > ONE_HOUR)) {
+                alert('⏰ Maaf, sesi pembayaran telah habis. Anda akan diarahkan kembali ke beranda.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div> Mengunggah...';
+
+            const formData = new FormData();
+            formData.append('buktiTransfer', fileInput.files[0]);
+
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/pay`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await res.json();
+
+                if (res.ok && result.success) {
+                    // Sukses
+                    clearInterval(countdownInterval);
+                    document.getElementById('paymentContent').innerHTML = `
+                        <div class="max-w-md mx-auto text-center py-20 fade-in">
+                            <div class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-green-500/30">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="white" viewBox="0 0 16 16">
+                                    <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/>
+                                </svg>
+                            </div>
+                            <h2 class="text-3xl font-black text-white mb-3">Bukti Terkirim! 🎉</h2>
+                            <p class="text-white/70 font-medium mb-2">Bukti transfer berhasil diunggah.</p>
+                            <p class="text-white/50 text-sm mb-8">Admin kami akan segera memverifikasi pembayaran Anda. Pantau status di halaman utama.</p>
+                            <a href="index.html" class="inline-block bg-white text-blue-600 font-black px-10 py-4 rounded-2xl shadow-xl hover:scale-105 transition-all">
+                                Kembali ke Beranda
+                            </a>
+                        </div>`;
+                } else {
+                    errMsg.textContent = result.message || 'Gagal mengunggah bukti transfer.';
+                    errDiv.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span>✅</span> Konfirmasi Pembayaran';
+                }
+            } catch (err) {
+                errMsg.textContent = 'Terjadi kesalahan koneksi. Silakan coba lagi.';
+                errDiv.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>✅</span> Konfirmasi Pembayaran';
+            }
+        }
+
+        // Mulai saat halaman dimuat
+        initPage();
+    </script>
+</body>
+</html>

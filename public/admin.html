@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoSleep | Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .sidebar-item {
+            transition: all 0.2s;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fade-in 0.4s ease forwards;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 flex min-h-screen">
+    <!-- Guard: hanya admin -->
+    <script>if (localStorage.getItem('role') !== 'admin') window.location.href = 'index.html';</script>
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="w-72 bg-slate-900 text-white min-h-screen p-6 flex flex-col sticky top-0 shadow-2xl flex-shrink-0">
+        <!-- Logo -->
+        <div class="flex items-center gap-2.5 mb-10">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/50">
+                <span class="text-white font-black text-xl">G</span>
+            </div>
+            <div>
+                <h1 class="text-lg font-black tracking-tight">GOSLEEP<span class="text-blue-400">.</span></h1>
+                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Admin Panel</p>
+            </div>
+        </div>
+
+        <!-- Nav -->
+        <nav class="space-y-1 flex-1">
+            <button id="navBookings" onclick="loadSection('bookings')"
+                class="sidebar-item active w-full text-left px-4 py-3 flex items-center gap-3 text-sm font-bold text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z" />
+                </svg>
+                Manajemen Reservasi
+            </button>
+            <button id="navRooms" onclick="loadSection('rooms')"
+                class="sidebar-item w-full text-left px-4 py-3 flex items-center gap-3 text-sm font-bold text-slate-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                        d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5H10v-1h3.5a.5.5 0 0 0 .5-.5V5H1v8.5a.5.5 0 0 0 .5.5H5v1H2.5A1.5 1.5 0 0 1 1 13.5v-11zM1 4h13V2.5a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0-.5.5V4z" />
+                </svg>
+                Manajemen Kamar
+            </button>
+        </nav>
+
+        <!-- Logout -->
+        <button onclick="localStorage.clear(); window.location.href='index.html'"
+            class="mt-4 w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-400 hover:text-red-300 hover:bg-red-900/20 rounded-xl transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                <path fill-rule="evenodd"
+                    d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z" />
+                <path fill-rule="evenodd"
+                    d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z" />
+            </svg>
+            Logout
+        </button>
+    </aside>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <main class="flex-1 p-8 overflow-auto">
+        <div id="mainContent" class="max-w-5xl mx-auto"></div>
+    </main>
+
+    <script>
+        // =============================================
+        // KONFIGURASI BADGE STATUS
+        // =============================================
+        const statusBadge = {
+            'Pending': {
+                badge: 'bg-slate-200 text-slate-700',
+                label: '🕐 Pending'
+            },
+            'Accepted': {
+                badge: 'bg-blue-100 text-blue-700',
+                label: '✅ Accepted'
+            },
+            'Waiting Verification': {
+                badge: 'bg-amber-100 text-amber-800',
+                label: '🔍 Menunggu Verifikasi'
+            },
+            'Success': {
+                badge: 'bg-green-100 text-green-800',
+                label: '🎉 Sukses'
+            },
+            'Rejected': {
+                badge: 'bg-red-100 text-red-700',
+                label: '❌ Ditolak'
+            },
+            'Expired': {
+                badge: 'bg-rose-100 text-rose-800',
+                label: '⏰ Expired'
+            }
+        };
+
+        // =============================================
+        // LOAD SECTION
+        // =============================================
+        async function loadSection(sec) {
+            const main = document.getElementById('mainContent');
+
+            // Update sidebar state
+            document.getElementById('navBookings').classList.toggle('active', sec === 'bookings');
+            document.getElementById('navBookings').classList.toggle('text-white', sec === 'bookings');
+            document.getElementById('navBookings').classList.toggle('text-slate-400', sec !== 'bookings');
+            document.getElementById('navRooms').classList.toggle('active', sec === 'rooms');
+            document.getElementById('navRooms').classList.toggle('text-white', sec === 'rooms');
+            document.getElementById('navRooms').classList.toggle('text-slate-400', sec !== 'rooms');
+
+            main.innerHTML = `<div class="flex items-center justify-center py-20"><div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div></div>`;
+
+            if (sec === 'bookings') {
+                await renderBookings();
+            } else {
+                await renderRooms();
+            }
+        }
+
+        // =============================================
+        // RENDER HALAMAN RESERVASI
+        // =============================================
+        async function renderBookings() {
+            const main = document.getElementById('mainContent');
+            const res = await fetch('/api/admin/bookings');
+            const data = await res.json();
+            const reversed = [...data].reverse();
+
+            // Hitung stats
+            const stats = {
+                total: data.length,
+                pending: data.filter(b => b.status === 'Pending').length,
+                waitingVerif: data.filter(b => b.status === 'Waiting Verification').length,
+                success: data.filter(b => b.status === 'Success').length
+            };
+
+            main.innerHTML = `
+                <div class="fade-in">
+                    <!-- Header -->
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-black text-slate-900 tracking-tight">Manajemen Reservasi</h2>
+                        <p class="text-slate-500 font-medium mt-1">Kelola dan verifikasi semua booking tamu</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                            <p class="text-3xl font-black text-slate-900">${stats.total}</p>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Total Booking</p>
+                        </div>
+                        <div class="bg-amber-50 rounded-2xl p-5 border border-amber-100 shadow-sm">
+                            <p class="text-3xl font-black text-amber-700">${stats.pending}</p>
+                            <p class="text-xs font-bold text-amber-500 uppercase tracking-widest mt-1">Pending</p>
+                        </div>
+                        <div class="bg-violet-50 rounded-2xl p-5 border border-violet-100 shadow-sm">
+                            <p class="text-3xl font-black text-violet-700">${stats.waitingVerif}</p>
+                            <p class="text-xs font-bold text-violet-400 uppercase tracking-widest mt-1">Perlu Verifikasi</p>
+                        </div>
+                        <div class="bg-green-50 rounded-2xl p-5 border border-green-100 shadow-sm">
+                            <p class="text-3xl font-black text-green-700">${stats.success}</p>
+                            <p class="text-xs font-bold text-green-400 uppercase tracking-widest mt-1">Sukses</p>
+                        </div>
+                    </div>
+
+                    <!-- Booking List -->
+                    <div class="space-y-3">
+                        ${reversed.length === 0 ? `
+                            <div class="bg-white rounded-3xl p-12 text-center border border-slate-100 shadow-sm">
+                                <p class="text-4xl mb-3">📭</p>
+                                <p class="font-bold text-slate-500">Belum ada booking masuk.</p>
+                            </div>
+                        ` : reversed.map(b => renderBookingCard(b)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // RENDER BOOKING CARD
+        // =============================================
+        function renderBookingCard(b) {
+            const cfg = statusBadge[b.status] || statusBadge['Pending'];
+
+            let actionsHtml = '';
+
+            if (b.status === 'Pending') {
+                // Admin: bisa Accept atau Delete
+                actionsHtml = `
+                    <button onclick="acc(${b.id}, this)"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow-blue-200">
+                        ✅ Accept
+                    </button>
+                    <button onclick="delB(${b.id})"
+                        class="bg-red-50 hover:bg-red-500 text-red-500 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                        🗑️ Delete
+                    </button>
+                `;
+            } else if (b.status === 'Accepted') {
+                // Admin: bisa Delete
+                actionsHtml = `
+                    <button onclick="delB(${b.id})"
+                        class="bg-red-50 hover:bg-red-500 text-red-500 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                        🗑️ Delete
+                    </button>
+                `;
+            } else if (b.status === 'Waiting Verification') {
+                // Admin: Lihat Bukti, Verifikasi Sukses, Tolak
+                const proofUrl = b.paymentProof ? `/uploads/${b.paymentProof}` : null;
+                actionsHtml = `
+                    ${proofUrl ? `
+                    <a href="${proofUrl}" target="_blank"
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1">
+                        🖼️ Lihat Bukti
+                    </a>
+                    ` : ''}
+                    <button type="button" onclick="window.verifyBooking(${b.id}, 'approve', this)"
+                        class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm hover:shadow-green-200">
+                        ✅ Verifikasi Sukses
+                    </button>
+                    <button type="button" onclick="window.verifyBooking(${b.id}, 'reject', this)"
+                        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                        ❌ Tolak Pembayaran
+                    </button>
+                `;
+            }
+            // Status 'Success', 'Rejected', 'Expired' → tidak ada tombol aksi, hanya badge
+
+            // Hitung waktu tersisa jika Accepted
+            let acceptedInfo = '';
+            if (b.status === 'Accepted' && b.acceptedAt) {
+                const ONE_HOUR = 3600000;
+                const remaining = b.acceptedAt + ONE_HOUR - Date.now();
+                if (remaining > 0) {
+                    const mins = Math.floor(remaining / 60000);
+                    acceptedInfo = `<p class="text-xs text-amber-600 font-semibold mt-1">⏳ Sisa waktu bayar: ≈${mins} menit</p>`;
+                } else {
+                    acceptedInfo = `<p class="text-xs text-red-500 font-semibold mt-1">⏰ Waktu habis (akan segera Expired)</p>`;
+                }
+            }
+
+            return `
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-2 flex-wrap">
+                            <span class="${cfg.badge} text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wide">${cfg.label}</span>
+                            ${b.status === 'Waiting Verification' ? `<span class="bg-violet-100 text-violet-700 text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wide animate-pulse">⚡ Butuh Tindakan</span>` : ''}
+                        </div>
+                        <p class="font-extrabold text-slate-900 text-base">${b.customerName} <span class="text-slate-400 font-medium">–</span> ${b.roomType}</p>
+                        <p class="text-slate-500 text-sm font-medium">
+                            📞 ${b.phone} &nbsp;|&nbsp; 📅 ${b.checkIn} → ${b.checkOut}
+                            &nbsp;|&nbsp; 👥 ${b.adults} Dewasa, ${b.children} Anak
+                        </p>
+                        <p class="text-blue-600 font-bold text-sm mt-1">Rp ${b.totalPrice.toLocaleString('id-ID')}</p>
+                        ${acceptedInfo}
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        ${actionsHtml}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // =============================================
+        // RENDER HALAMAN KAMAR
+        // =============================================
+        async function renderRooms() {
+            const main = document.getElementById('mainContent');
+            const res = await fetch('/api/rooms');
+            const data = await res.json();
+
+            main.innerHTML = `
+                <div class="fade-in">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900 tracking-tight">Manajemen Kamar</h2>
+                            <p class="text-slate-500 font-medium mt-1">Tambah dan kelola kamar yang tersedia</p>
+                        </div>
+                        <button onclick="addR()"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-blue-200 transition-all flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                            </svg>
+                            Tambah Kamar
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${data.length === 0 ? `
+                            <div class="bg-white rounded-3xl p-12 text-center border border-slate-100">
+                                <p class="text-4xl mb-3">🏨</p>
+                                <p class="font-bold text-slate-500">Belum ada kamar terdaftar.</p>
+                            </div>
+                        ` : data.map(r => `
+                            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex items-center justify-between">
+                                <div>
+                                    <p class="font-extrabold text-slate-900 text-base">${r.name}</p>
+                                    <p class="text-slate-500 text-sm font-medium">
+                                        💰 Rp ${r.price.toLocaleString('id-ID')} / malam
+                                        &nbsp;|&nbsp;
+                                        <span class="${r.stock > 0 ? 'text-green-600' : 'text-red-500'} font-bold">🛏️ Stok: ${r.stock}</span>
+                                    </p>
+                                </div>
+                                <button onclick="delR('${r.id}')"
+                                    class="bg-red-50 hover:bg-red-500 text-red-500 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                                    🗑️ Hapus
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // ACTION FUNCTIONS
+        // =============================================
+        async function acc(id, button) {
+            if (!button) return;
+            button.disabled = true;
+            button.textContent = '⏳ Memproses...';
+            button.classList.add('opacity-70', 'cursor-not-allowed');
+
+            try {
+                const res = await fetch(`/api/admin/bookings/${id}/accept`, { method: 'PATCH' });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert('❌ Gagal: ' + (data.message || 'Stok mungkin sudah habis.'));
+                    button.disabled = false;
+                    button.textContent = '✅ Accept';
+                    button.classList.remove('opacity-70', 'cursor-not-allowed');
+                    return;
+                }
+                alert('✅ ' + (data.message || 'Booking diterima.'));
+            } catch (e) {
+                alert('❌ Gagal terhubung ke server.');
+                button.disabled = false;
+                button.textContent = '✅ Accept';
+                button.classList.remove('opacity-70', 'cursor-not-allowed');
+                return;
+            }
+
+            loadSection('bookings');
+        }
+
+        async function delB(id) {
+            if (!confirm('Yakin ingin menghapus data booking ini?')) return;
+            await fetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+            loadSection('bookings');
+        }
+
+        async function verifyBooking(id, action, button) {
+            const labels = { approve: 'MENYETUJUI', reject: 'MENOLAK' };
+            const confirm_msg = `Anda yakin ingin ${labels[action]} pembayaran ini?`;
+            if (!confirm(confirm_msg)) return;
+
+            if (button) {
+                button.disabled = true;
+                button.textContent = '⏳ Memproses...';
+                button.classList.add('opacity-70', 'cursor-not-allowed');
+            }
+
+            try {
+                const res = await fetch(`/api/bookings/${id}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action })
+                });
+
+                let data = {};
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    data = {};
+                }
+
+                if (res.ok && data.success) {
+                    alert('✅ ' + data.message);
+                } else {
+                    alert('❌ ' + (data.message || 'Gagal melakukan verifikasi.'));
+                }
+            } catch (e) {
+                alert('❌ Gagal terhubung ke server.');
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = action === 'approve' ? '✅ Verifikasi Sukses' : '❌ Tolak Pembayaran';
+                    button.classList.remove('opacity-70', 'cursor-not-allowed');
+                }
+                loadSection('bookings');
+            }
+        }
+
+        window.verifyBooking = verifyBooking;
+
+        async function addR() {
+            const name = prompt("Nama Kamar:");
+            if (!name) return;
+            const price = prompt("Harga per Malam (Rp):");
+            if (!price) return;
+            const stock = prompt("Stok Kamar:");
+            if (stock === null) return;
+
+            await fetch('/api/rooms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, price, stock })
+            });
+            loadSection('rooms');
+        }
+
+        async function delR(id) {
+            if (!confirm('Yakin ingin menghapus kamar ini?')) return;
+            // Note: delete room endpoint tidak ada di server asal, jadi kita skip atau tambahkan jika diperlukan
+            alert('ℹ️ Fitur hapus kamar belum diimplementasikan di backend.');
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+        window.onload = () => loadSection('bookings');
+    </script>
+</body>
+
+</html>

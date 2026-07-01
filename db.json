@@ -1,0 +1,71 @@
+{
+  "rooms": [
+    {
+      "id": "101",
+      "name": "Deluxe Room",
+      "price": 500000,
+      "stock": 4
+    },
+    {
+      "id": "1776259170054",
+      "name": "Presidential Suite",
+      "price": 87654321,
+      "stock": 7
+    },
+    {
+      "id": "1776900648545",
+      "name": "junior suite",
+      "price": 200000,
+      "stock": 13
+    },
+    {
+      "id": "1782900555512",
+      "name": "Special Room",
+      "price": 650,
+      "stock": 99
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1782901539848,
+      "customerName": "ocan 3",
+      "phone": "082257676200",
+      "checkIn": "2026-07-02",
+      "checkOut": "2026-07-10",
+      "roomType": "PRESIDENTIAL SUITE",
+      "adults": "1",
+      "children": "0",
+      "totalPrice": 701284568,
+      "status": "Success",
+      "acceptedAt": 1782903555656,
+      "roomId": "1776259170054",
+      "paymentProof": "bukti-1782904824609.jpg"
+    },
+    {
+      "id": 1782904759750,
+      "customerName": "citra 1",
+      "phone": "082257676200",
+      "checkIn": "2026-07-03",
+      "checkOut": "2026-07-09",
+      "roomType": "JUNIOR SUITE",
+      "adults": "1",
+      "children": "0",
+      "totalPrice": 1250000,
+      "status": "Accepted",
+      "roomId": "1776900648545",
+      "acceptedAt": 1782904920744
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "password": "123",
+      "role": "admin"
+    },
+    {
+      "username": "citra",
+      "password": "1234",
+      "role": "user"
+    }
+  ]
+}

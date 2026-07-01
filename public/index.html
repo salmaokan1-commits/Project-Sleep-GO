@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoSleep | Premium Hotel Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; scroll-behavior: smooth; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+        .room-card:hover img { transform: scale(1.1); }
+        .gradient-text {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900">
+
+    <nav class="glass border-b border-slate-200 h-20 flex items-center px-6 md:px-12 justify-between sticky top-0 z-[100]">
+        <div class="flex items-center gap-2">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+                <span class="text-white font-black text-xl">G</span>
+            </div>
+            <h1 class="text-2xl font-black tracking-tighter text-slate-800">GO<span class="text-blue-600">SLEEP.</span></h1>
+        </div>
+        
+        <div id="authNav" class="flex items-center gap-4">
+            <button onclick="openM('loginM')" class="bg-slate-900 text-white px-8 py-2.5 rounded-2xl font-bold text-sm hover:bg-blue-600 transition-all shadow-lg shadow-slate-200">
+                Login
+            </button>
+        </div>
+    </nav>
+
+    <header class="pt-16 pb-12 px-6 text-center max-w-4xl mx-auto">
+        <span class="bg-blue-50 text-blue-600 px-4 py-1.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest mb-4 inline-block">University Project &bull; </span>
+        <h2 class="text-4xl md:text-6xl font-black text-slate-900 mb-6 leading-tight">Temukan Kenyamanan <br><span class="gradient-text">Menginap Anda.</span></h2>
+        <p class="text-slate-500 text-lg leading-relaxed max-w-2xl mx-auto">Booking kamar hotel mewah dengan mudah, aman, dan transparan bersama GoSleep Indonesia.</p>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 md:p-12">
+        <div class="flex items-center justify-between mb-10">
+            <h3 class="text-2xl font-bold text-slate-800 tracking-tight">Kamar Tersedia</h3>
+            <div class="h-[1px] flex-1 bg-slate-200 mx-6 hidden md:block"></div>
+        </div>
+        
+        <div id="roomList" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="col-span-full text-center py-20 text-slate-400">Memuat data kamar...</div>
+        </div>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- CEK STATUS TRANSAKSI & PEMBAYARAN                    -->
+    <!-- ===================================================== -->
+    <section id="cekStatus" class="max-w-4xl mx-auto px-6 md:px-12 pb-20">
+        <div class="bg-white border border-slate-100 rounded-[3rem] p-8 md:p-12 shadow-xl shadow-slate-100">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200 flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 16 16">
+                        <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-black text-slate-900 tracking-tight">Cek Status Transaksi</h3>
+                    <p class="text-slate-400 text-sm font-medium">Pantau status booking & pembayaran Anda secara real-time</p>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <input
+                    type="text"
+                    id="phoneSearch"
+                    placeholder="Masukkan No. HP / WhatsApp Anda..."
+                    class="flex-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600 transition text-slate-800 font-medium placeholder:text-slate-400"
+                    onkeydown="if(event.key==='Enter') cekStatusBooking()"
+                >
+                <button
+                    onclick="cekStatusBooking()"
+                    id="btnCekStatus"
+                    class="bg-blue-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 active:scale-95 transition-all whitespace-nowrap"
+                >
+                    Cek Status
+                </button>
+            </div>
+
+            <div id="statusResult" class="mt-6 space-y-4"></div>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center text-slate-400 text-sm border-t border-slate-200 mt-0">
+        <p class="font-bold text-slate-500 mb-2">GOSLEEP Indonesia</p>
+        <p>&copy; 2026 Teknik Informatika - Universitas Dian Nuswantoro.</p>
+    </footer>
+
+    <div id="loginM" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[150] p-4">
+        <div class="bg-white p-8 md:p-10 rounded-[2.5rem] w-full max-w-sm shadow-2xl scale-in">
+            <h3 class="text-2xl font-black mb-2 text-center text-slate-900">Selamat Datang</h3>
+            <p class="text-slate-400 text-sm text-center mb-8 font-medium">Masuk untuk mulai reservasi kamar.</p>
+            
+            <div class="space-y-4">
+                <input type="text" id="lUser" placeholder="Username" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600 transition">
+                <input type="password" id="lPass" placeholder="Password" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600 transition">
+                <button onclick="doLogin()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:scale-[1.02] active:scale-95 transition">Masuk Sekarang</button>
+                <p class="text-center text-sm text-slate-500 pt-2">Belum punya akun? <button onclick="openM('regM'); closeM('loginM')" class="text-blue-600 font-bold hover:underline">Daftar</button></p>
+                <button onclick="closeM('loginM')" class="w-full text-slate-400 text-xs font-bold uppercase mt-4">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="regM" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[150] p-4">
+        <div class="bg-white p-8 md:p-10 rounded-[2.5rem] w-full max-w-sm shadow-2xl">
+            <h3 class="text-2xl font-black mb-6 text-center text-blue-600">Buat Akun</h3>
+            <div class="space-y-4">
+                <input type="text" id="rUser" placeholder="Username Baru" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none">
+                <input type="password" id="rPass" placeholder="Password Baru" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none">
+                <button onclick="doRegister()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold">Daftar Akun</button>
+                <button onclick="closeM('regM'); openM('loginM')" class="w-full text-slate-400 text-sm font-bold mt-2">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bookM" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[150] p-4">
+        <div class="bg-white p-8 md:p-10 rounded-[3rem] w-full max-w-xl shadow-2xl relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-blue-600"></div>
+            <h3 class="text-2xl font-black mb-1">Detail Reservasi</h3>
+            <p id="roomBookTitle" class="text-blue-600 font-bold mb-8 text-sm uppercase tracking-wide"></p>
+            
+            <div class="space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Check In</label>
+                        <input type="date" id="bIn" onchange="hitungTotal()" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Check Out</label>
+                        <input type="date" id="bOut" onchange="hitungTotal()" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-600">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Dewasa (+50rb)</label>
+                        <input type="number" id="bAdult" value="1" min="1" oninput="hitungTotal()" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Anak (+20rb)</label>
+                        <input type="number" id="bChild" value="0" min="0" oninput="hitungTotal()" class="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-black text-slate-400 uppercase ml-2">Kontak Pemesan</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="bName" placeholder="Nama Lengkap" class="p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none">
+                        <input type="text" id="bPhone" placeholder="No. WhatsApp" class="p-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-blue-600 p-6 rounded-[2rem] flex justify-between items-center shadow-xl shadow-blue-100">
+                    <div class="text-white">
+                        <p class="text-[10px] font-bold opacity-80 uppercase tracking-widest">Total Bayar</p>
+                        <p id="totalDisplay" class="text-2xl font-black">Rp 0</p>
+                    </div>
+                    <button onclick="submitBooking()" class="bg-white text-blue-600 px-8 py-3 rounded-2xl font-black hover:bg-slate-100 transition shadow-sm">BOOKING</button>
+                </div>
+                <button onclick="closeM('bookM')" class="w-full text-slate-400 text-xs font-bold uppercase mt-2">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const openM = id => document.getElementById(id).classList.replace('hidden', 'flex');
+        const closeM = id => document.getElementById(id).classList.replace('flex', 'hidden');
+
+        let pricePerNight = 0;
+
+        async function fetchRooms() {
+            const res = await fetch('/api/rooms');
+            const data = await res.json();
+            const container = document.getElementById('roomList');
+            
+            if(data.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-20 text-center font-bold text-slate-400 border-2 border-dashed border-slate-200 rounded-[3rem]">Belum ada kamar tersedia.</div>`;
+                return;
+            }
+
+            container.innerHTML = data.map(r => `
+                <div class="room-card bg-white p-5 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 group">
+                    <div class="h-56 bg-slate-100 rounded-[2rem] mb-6 overflow-hidden relative">
+                        <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&auto=format&fit=crop" 
+                             class="w-full h-full object-cover transition duration-700">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full text-[10px] font-black shadow-sm">
+                            ⭐ 4.9
+                        </div>
+                    </div>
+                    <div class="px-2">
+                        <h4 class="text-xl font-extrabold text-slate-800 mb-1">${r.name}</h4>
+                        <p class="text-blue-600 font-bold mb-4">Rp ${r.price.toLocaleString('id-ID')} <span class="text-slate-400 text-xs font-medium">/ malam</span></p>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-50">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Sisa ${r.stock} Kamar</span>
+                            <button onclick="startBooking('${r.name}', ${r.price}, ${r.stock})" 
+                                class="px-6 py-2.5 ${r.stock > 0 ? 'bg-slate-900' : 'bg-slate-200 cursor-not-allowed'} text-white text-xs rounded-xl font-bold transition-all hover:bg-blue-600">
+                                Booking
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function doLogin() {
+            const username = document.getElementById('lUser').value;
+            const password = document.getElementById('lPass').value;
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, password})
+            });
+            if(res.ok) {
+                const data = await res.json();
+                localStorage.setItem('role', data.role);
+                localStorage.setItem('user', data.username);
+                data.role === 'admin' ? window.location.href='admin.html' : location.reload();
+            } else { alert("Username atau Password salah!"); }
+        }
+
+        async function doRegister() {
+            const username = document.getElementById('rUser').value;
+            const password = document.getElementById('rPass').value;
+            if(!username || !password) return alert("Mohon isi semua data.");
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, password})
+            });
+            if(res.ok) { alert("Daftar Berhasil! Silakan Login."); closeM('regM'); openM('loginM'); }
+        }
+
+        function startBooking(name, price, stock) {
+            if(stock <= 0) return alert("Maaf, kamar ini sudah penuh!");
+            if(localStorage.getItem('role') !== 'user') { 
+                alert("Harap LOGIN terlebih dahulu untuk memesan."); 
+                openM('loginM'); 
+                return; 
+            }
+            pricePerNight = price;
+            document.getElementById('roomBookTitle').innerText = name;
+            openM('bookM');
+            hitungTotal();
+        }
+
+        function hitungTotal() {
+            const d1 = new Date(document.getElementById('bIn').value);
+            const d2 = new Date(document.getElementById('bOut').value);
+            const adult = parseInt(document.getElementById('bAdult').value) || 0;
+            const child = parseInt(document.getElementById('bChild').value) || 0;
+
+            let malam = 1;
+            if(d1 && d2 && d2 > d1) {
+                malam = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+            }
+
+            const total = (pricePerNight * malam) + (adult * 50000) + (child * 20000);
+            document.getElementById('totalDisplay').innerText = "Rp " + total.toLocaleString('id-ID');
+            return total;
+        }
+
+        async function submitBooking() {
+            const bName = document.getElementById('bName').value;
+            const bPhone = document.getElementById('bPhone').value;
+            const bIn = document.getElementById('bIn').value;
+            const bOut = document.getElementById('bOut').value;
+
+            if(!bName || !bPhone || !bIn || !bOut) return alert("Mohon lengkapi formulir.");
+
+            const payload = {
+                customerName: bName,
+                phone: bPhone,
+                checkIn: bIn,
+                checkOut: bOut,
+                roomType: document.getElementById('roomBookTitle').innerText,
+                adults: document.getElementById('bAdult').value,
+                children: document.getElementById('bChild').value,
+                totalPrice: hitungTotal()
+            };
+
+            await fetch('/api/bookings', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            alert("✅ Booking Berhasil Terkirim!"); 
+            location.reload();
+        }
+
+        // ===================================================
+        // CEK STATUS TRANSAKSI
+        // ===================================================
+        const statusConfig = {
+            'Pending': {
+                color: 'bg-slate-100 text-slate-500 border-slate-200',
+                badgeColor: 'bg-slate-200 text-slate-600',
+                icon: '🕐',
+                label: 'Menunggu Persetujuan',
+                desc: 'Pesanan Anda sedang dalam antrian. Admin sedang memeriksa ketersediaan kamar.'
+            },
+            'Accepted': {
+                color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                badgeColor: 'bg-emerald-500 text-white',
+                icon: '✅',
+                label: 'Disetujui - Segera Bayar!',
+                desc: ''
+            },
+            'Waiting Verification': {
+                color: 'bg-amber-50 text-amber-800 border-amber-200',
+                badgeColor: 'bg-amber-400 text-white',
+                icon: '🔍',
+                label: 'Menunggu Verifikasi',
+                desc: 'Bukti transfer berhasil diunggah. Mohon tunggu, admin sedang memverifikasi pembayaran Anda.'
+            },
+            'Success': {
+                color: 'bg-green-50 text-green-900 border-green-200',
+                badgeColor: 'bg-green-600 text-white',
+                icon: '🎉',
+                label: 'Pembayaran Sukses!',
+                desc: 'Pembayaran Sukses! Selamat menikmati layanan menginap GoSleep. Terima kasih telah mempercayai kami.'
+            },
+            'Rejected': {
+                color: 'bg-red-50 text-red-900 border-red-200',
+                badgeColor: 'bg-red-500 text-white',
+                icon: '❌',
+                label: 'Pembayaran Ditolak',
+                desc: 'Maaf, bukti transfer Anda ditolak karena tidak sesuai. Silakan hubungi admin untuk informasi lebih lanjut.'
+            },
+            'Expired': {
+                color: 'bg-rose-50 text-rose-900 border-rose-200',
+                badgeColor: 'bg-rose-700 text-white',
+                icon: '⏰',
+                label: 'Sesi Expired',
+                desc: 'Waktu pembayaran telah habis. Stok kamar telah dikembalikan. Silakan lakukan booking ulang.'
+            }
+        };
+
+        function formatCountdown(acceptedAt) {
+            const deadline = acceptedAt + 3600000;
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) return { text: 'Waktu habis!', expired: true };
+            const mins = Math.floor(remaining / 60000);
+            const secs = Math.floor((remaining % 60000) / 1000);
+            return { text: `${mins} menit ${secs} detik`, expired: false };
+        }
+
+        let countdownIntervals = [];
+
+        async function cekStatusBooking() {
+            const phone = document.getElementById('phoneSearch').value.trim();
+            const resultDiv = document.getElementById('statusResult');
+            const btn = document.getElementById('btnCekStatus');
+
+            if (!phone) {
+                resultDiv.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-600 text-sm font-semibold">⚠️ Mohon masukkan nomor HP terlebih dahulu.</div>`;
+                return;
+            }
+
+            btn.textContent = 'Mencari...';
+            btn.disabled = true;
+
+            // Bersihkan countdown sebelumnya
+            countdownIntervals.forEach(id => clearInterval(id));
+            countdownIntervals = [];
+
+            try {
+                const res = await fetch(`/api/bookings/check?phone=${encodeURIComponent(phone)}`);
+                const data = await res.json();
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    resultDiv.innerHTML = `
+                        <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl text-center">
+                            <p class="text-4xl mb-3">📭</p>
+                            <p class="font-bold text-slate-700">Tidak Ada Booking Ditemukan</p>
+                            <p class="text-slate-400 text-sm mt-1">Tidak ada booking dengan nomor HP <strong>${phone}</strong></p>
+                        </div>`;
+                    return;
+                }
+
+                resultDiv.innerHTML = `<p class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Ditemukan ${data.length} Booking</p>` +
+                    data.reverse().map(b => {
+                        const cfg = statusConfig[b.status] || statusConfig['Pending'];
+                        let actionHtml = '';
+
+                        if (b.status === 'Accepted') {
+                            const cd = formatCountdown(b.acceptedAt);
+                            const cdId = 'cd-' + b.id;
+                            actionHtml = `
+                                <div class="mt-4 space-y-3">
+                                    <div class="flex items-center gap-2 text-sm font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl">
+                                        <span>⏳</span>
+                                        <span>Batas waktu: <span id="${cdId}">${cd.text}</span></span>
+                                    </div>
+                                    <a href="payment.html?bookingId=${b.id}"
+                                        class="block w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 px-6 rounded-2xl text-center shadow-lg shadow-emerald-100 transition-all hover:scale-[1.02] active:scale-95">
+                                        💳 Lanjut ke Pembayaran
+                                    </a>
+                                </div>`;
+                        } else if (b.status === 'Waiting Verification') {
+                            actionHtml = `<p class="mt-3 text-sm font-semibold text-amber-700">${cfg.desc}</p>`;
+                        } else {
+                            actionHtml = `<p class="mt-3 text-sm font-medium opacity-80">${cfg.desc}</p>`;
+                        }
+
+                        return `
+                        <div class="p-5 border ${cfg.color.split(' ').find(c => c.startsWith('border'))} bg-white rounded-[1.5rem] shadow-sm">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="${cfg.badgeColor} text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wide">${cfg.icon} ${cfg.label}</span>
+                                    </div>
+                                    <p class="font-extrabold text-slate-900 text-lg">${b.roomType}</p>
+                                    <p class="text-slate-500 text-sm font-medium">👤 ${b.customerName} &nbsp;|&nbsp; 📅 ${b.checkIn} → ${b.checkOut}</p>
+                                    <p class="text-blue-600 font-bold text-sm mt-1">Rp ${b.totalPrice.toLocaleString('id-ID')}</p>
+                                    ${actionHtml}
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
+
+                // Mulai countdown untuk setiap booking Accepted
+                data.forEach(b => {
+                    if (b.status === 'Accepted' && b.acceptedAt) {
+                        const cdId = 'cd-' + b.id;
+                        const itvId = setInterval(() => {
+                            const el = document.getElementById(cdId);
+                            if (!el) { clearInterval(itvId); return; }
+                            const cd = formatCountdown(b.acceptedAt);
+                            el.textContent = cd.text;
+                            if (cd.expired) {
+                                clearInterval(itvId);
+                                el.textContent = 'Waktu habis!';
+                                el.closest('div').classList.add('text-red-600');
+                            }
+                        }, 1000);
+                        countdownIntervals.push(itvId);
+                    }
+                });
+
+            } catch (e) {
+                resultDiv.innerHTML = `<div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-600 text-sm font-semibold">❌ Gagal mengambil data. Pastikan server berjalan.</div>`;
+            } finally {
+                btn.textContent = 'Cek Status';
+                btn.disabled = false;
+            }
+        }
+
+        window.onload = () => {
+            const user = localStorage.getItem('user');
+            if(user) {
+                document.getElementById('authNav').innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Logged In</p>
+                            <p class="text-sm font-bold text-slate-800">${user}</p>
+                        </div>
+                        <button onclick="localStorage.clear();location.reload()" class="w-10 h-10 bg-red-50 text-red-500 rounded-xl flex items-center justify-center hover:bg-red-500 hover:text-white transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"/></svg>
+                        </button>
+                    </div>`;
+            }
+            fetchRooms();
+        }
+    </script>
+</body>
+</html>
