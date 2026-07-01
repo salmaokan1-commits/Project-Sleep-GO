@@ -288,13 +288,19 @@
                 totalPrice: hitungTotal()
             };
 
-            await fetch('/api/bookings', {
+            const res = await fetch('/api/bookings', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(payload)
             });
-            alert("✅ Booking Berhasil Terkirim!"); 
-            location.reload();
+            const result = await res.json();
+
+            if (!res.ok || !result.success) {
+                alert('❌ Gagal mengirim booking.');
+                return;
+            }
+
+            window.location.href = `payment.html?bookingId=${result.bookingId}`;
         }
 
         // ===================================================

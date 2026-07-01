@@ -10,19 +10,19 @@
       "id": "1776259170054",
       "name": "Presidential Suite",
       "price": 87654321,
-      "stock": 7
+      "stock": 6
     },
     {
       "id": "1776900648545",
       "name": "junior suite",
       "price": 200000,
-      "stock": 13
+      "stock": 14
     },
     {
       "id": "1782900555512",
       "name": "Special Room",
       "price": 650,
-      "stock": 99
+      "stock": 98
     }
   ],
   "bookings": [
@@ -51,9 +51,23 @@
       "adults": "1",
       "children": "0",
       "totalPrice": 1250000,
-      "status": "Accepted",
+      "status": "Expired",
       "roomId": "1776900648545",
       "acceptedAt": 1782904920744
+    },
+    {
+      "id": 1782922431118,
+      "customerName": "ocan",
+      "phone": "082257676209",
+      "checkIn": "2026-07-03",
+      "checkOut": "2026-07-07",
+      "roomType": "SPECIAL ROOM",
+      "adults": "1",
+      "children": "0",
+      "totalPrice": 52600,
+      "status": "Success",
+      "roomId": "1782900555512",
+      "paymentProof": "bukti-1782922473561.jpg"
     }
   ],
   "users": [

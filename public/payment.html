@@ -266,9 +266,8 @@
                 }
 
                 // Validasi status
-                if (booking.status !== 'Accepted') {
+                if (!['Pending', 'Accepted'].includes(booking.status)) {
                     const statusMessages = {
-                        'Pending': 'Booking Anda belum disetujui admin. Silakan tunggu konfirmasi.',
                         'Waiting Verification': 'Bukti transfer sudah pernah diunggah dan sedang diverifikasi admin.',
                         'Success': 'Pembayaran untuk booking ini sudah berhasil! Terima kasih.',
                         'Rejected': 'Maaf, booking ini telah ditolak.',
@@ -327,7 +326,7 @@
 
         function startCountdown(acceptedAt) {
             const ONE_HOUR = 3600000;
-            const deadline = acceptedAt + ONE_HOUR;
+            const deadline = (acceptedAt || Date.now()) + ONE_HOUR;
             const display = document.getElementById('countdownDisplay');
             const card = document.getElementById('countdownCard');
 

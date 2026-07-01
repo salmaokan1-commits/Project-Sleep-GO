@@ -186,7 +186,7 @@ app.post('/api/bookings', (req, res) => {
 
     db.bookings.push(booking);
     saveDb(db);
-    res.json({ success: true });
+    res.json({ success: true, bookingId: booking.id });
 });
 
 // PATCH accept booking oleh admin → tambah acceptedAt
@@ -250,7 +250,7 @@ app.post('/api/bookings/:id/pay', (req, res) => {
             }
         }
 
-        if (booking.status !== 'Accepted') {
+        if (!['Pending', 'Accepted'].includes(booking.status)) {
             fs.unlinkSync(req.file.path);
             return res.status(400).json({ success: false, message: `Pembayaran tidak dapat dilakukan. Status booking saat ini: ${booking.status}` });
         }
